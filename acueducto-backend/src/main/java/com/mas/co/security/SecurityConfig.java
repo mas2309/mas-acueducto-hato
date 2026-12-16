@@ -156,7 +156,9 @@ public class SecurityConfig {
                     "/actuator/health",
                     "/actuator/info",
                     // Precompilación de JSP al arrancar: se protege con un token propio de cada arranque
-                    "/internal/jsp-warmup"
+                    "/internal/jsp-warmup",
+                    // Portal del usuario (QR del recibo): el token aleatorio del enlace es la credencial
+                    "/portal/**"
                 ).permitAll()
                 // PWA: manifest, service worker y página sin conexión deben cargarse sin sesión
                 .requestMatchers(WebMvcConfig.pwaRecursos()).permitAll()

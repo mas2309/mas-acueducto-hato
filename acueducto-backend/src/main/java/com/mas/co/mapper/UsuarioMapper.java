@@ -1,7 +1,9 @@
 package com.mas.co.mapper;
 
+import com.mas.co.config.PortalConfig;
 import com.mas.co.dto.UsuarioDto;
 import com.mas.co.entity.Usuario;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,6 +17,19 @@ import java.util.stream.Collectors;
  */
 @Component
 public class UsuarioMapper {
+
+    /** Para armar el enlace al portal del usuario; null si no hay portal. */
+    private final PortalConfig portalConfig;
+
+    @Autowired
+    public UsuarioMapper(PortalConfig portalConfig) {
+        this.portalConfig = portalConfig;
+    }
+
+    /** Sin portal: los usuarios quedan sin enlace. Lo usan los tests que crean el mapper directamente. */
+    public UsuarioMapper() {
+        this(null);
+    }
 
     /**
      * Convierte entidad a DTO.
@@ -33,6 +48,7 @@ public class UsuarioMapper {
                 .apellidos(usuario.getApellidos())
                 .fechaInsert(usuario.getFechaInsert())
                 .activo(usuario.getActivo())
+                .portalUrl(portalConfig != null ? portalConfig.enlacePara(usuario.getTokenPortal()) : null)
                 .build();
     }
 

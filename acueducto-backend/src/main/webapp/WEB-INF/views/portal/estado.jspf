@@ -1,0 +1,6 @@
+<%-- Etiqueta del estado de pago de la factura en la variable "f" --%>
+<c:choose>
+    <c:when test="${f.pagada}"><span class="badge text-bg-success">Pagada</span></c:when>
+    <c:when test="${f.vencida}"><span class="badge text-bg-danger">Vencida</span></c:when>
+    <c:otherwise><span class="badge text-bg-warning">Pendiente</span></c:otherwise>
+</c:choose>

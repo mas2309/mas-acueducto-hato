@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -61,6 +62,10 @@ public class Usuario {
     @Builder.Default
     private Boolean activo = BusinessConstants.USER_ACTIVE;
 
+    /** Token aleatorio del enlace al portal del usuario (el QR de su recibo): no se puede adivinar. */
+    @Column(name = "token_portal", length = 36, unique = true, updatable = false)
+    private String tokenPortal;
+
     @PrePersist
     protected void onCreate() {
         if (fechaInsert == null) {
@@ -68,6 +73,9 @@ public class Usuario {
         }
         if (activo == null) {
             activo = BusinessConstants.USER_ACTIVE;
+        }
+        if (tokenPortal == null) {
+            tokenPortal = UUID.randomUUID().toString();
         }
     }
 

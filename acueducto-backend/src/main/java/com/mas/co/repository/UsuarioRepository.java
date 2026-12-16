@@ -28,6 +28,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      */
     Page<Usuario> findByActivoTrue(Pageable pageable);
 
+    /** Usuario dueño de un enlace del portal. */
+    Optional<Usuario> findByTokenPortal(String tokenPortal);
+
     /**
      * Busca usuario activo por ID.
      * 
