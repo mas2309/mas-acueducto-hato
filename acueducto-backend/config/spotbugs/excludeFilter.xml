@@ -43,6 +43,12 @@
         <Bug pattern="EI_EXPOSE_REP2"/>
     </Match>
 
+    <!-- UsuarioMapper recibe PortalConfig (configuración de Spring) para armar el enlace al portal -->
+    <Match>
+        <Class name="com.mas.co.mapper.UsuarioMapper"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
     <!-- Exclude EI2 for service implementations with injected interfaces -->
     <Match>
         <Class name="~.*\.service\.impl\.(GastoServiceImpl|IngresoServiceImpl|DocumentoServiceImpl)"/>

@@ -46,6 +46,10 @@ public class UsuarioDto {
     @Schema(description = "Estado activo del usuario", example = "true")
     private Boolean activo;
 
+    @Schema(description = "Enlace al portal del usuario, para el QR del recibo. Null si el portal no está configurado",
+            example = "https://acueducto.massolution.org/portal/3f1c2a9e-...", accessMode = Schema.AccessMode.READ_ONLY)
+    private String portalUrl;
+
     @JsonProperty("nombreCompleto")
     @Schema(description = "Nombre completo del usuario", example = "Juan Carlos García López", accessMode = Schema.AccessMode.READ_ONLY)
     public String getNombreCompleto() {

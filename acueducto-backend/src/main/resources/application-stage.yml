@@ -24,3 +24,8 @@ logging:
   level:
     com.mas.co: DEBUG
     org.springframework.web: INFO
+
+# Portal del usuario (QR del recibo impreso)
+acueducto:
+  portal:
+    base-url: ${PORTAL_BASE_URL:https://acueducto.sandbox-massolutions.uk/portal}

@@ -44,6 +44,9 @@ management:
 acueducto:
   facturacion:
     dia-limite-pago: 20
+  # Portal del usuario al que lleva el QR del recibo impreso. Vacío: no hay portal y el recibo sale sin QR
+  portal:
+    base-url: ${PORTAL_BASE_URL:}
 
 # Seguridad JWT
 security:
