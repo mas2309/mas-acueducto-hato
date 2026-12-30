@@ -48,6 +48,9 @@
             <a href="<s:url namespace='/admin' action='facturas'/>" class="sidebar-link" id="nav-facturas">
                 <i class="bi bi-receipt"></i> Facturas
             </a>
+            <a href="<s:url namespace='/admin' action='reuniones'/>" class="sidebar-link" id="nav-reuniones">
+                <i class="bi bi-qr-code-scan"></i> Reuniones
+            </a>
             <sec:authorize access="hasRole('ESCRITURA')">
             <a href="<s:url namespace='/admin' action='tarifas'/>" class="sidebar-link" id="nav-tarifas">
                 <i class="bi bi-sliders"></i> Tarifas

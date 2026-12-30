@@ -153,6 +153,86 @@
             </result>
         </action>
 
+        <!-- Reuniones y llamado a lista -->
+        <action name="reuniones" class="reunionAction" method="listar">
+            <result>/WEB-INF/views/admin/reuniones/lista.jsp</result>
+        </action>
+
+        <action name="reunion-formulario" class="reunionAction" method="formulario">
+            <result>/WEB-INF/views/admin/reuniones/formulario.jsp</result>
+        </action>
+
+        <action name="reunion-guardar" class="reunionAction" method="guardar">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+            <result name="input">/WEB-INF/views/admin/reuniones/formulario.jsp</result>
+        </action>
+
+        <action name="reunion-detalle" class="reunionAction" method="detalle">
+            <result>/WEB-INF/views/admin/reuniones/detalle.jsp</result>
+            <result name="error" type="redirectAction">
+                <param name="actionName">reuniones</param>
+            </result>
+        </action>
+
+        <action name="reunion-abrir" class="reunionAction" method="abrir">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-cerrar" class="reunionAction" method="cerrar">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-cancelar" class="reunionAction" method="cancelar">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-liquidar" class="reunionAction" method="liquidar">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-registrar-qr" class="reunionAction" method="registrarQr">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-registrar-manual" class="reunionAction" method="registrarManual">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-registrar-excusa" class="reunionAction" method="registrarExcusa">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
+        <action name="reunion-revisar-excusa" class="reunionAction" method="revisarExcusa">
+            <result type="redirectAction">
+                <param name="actionName">reunion-detalle</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+
         <!-- Tarifas (valores y rangos) -->
         <action name="tarifas" class="valorAction" method="formulario">
             <result>/WEB-INF/views/admin/tarifas/formulario.jsp</result>
