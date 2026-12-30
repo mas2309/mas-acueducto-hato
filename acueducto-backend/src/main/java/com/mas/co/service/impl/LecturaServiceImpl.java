@@ -123,6 +123,7 @@ public class LecturaServiceImpl implements LecturaService {
     Factura factura = lecturaMapper.toEntity(lecturaDto);
     factura.setUsuario(usuario);
     cuotasCobradas.forEach(factura::agregarCuota);
+    aplicarPagoInicial(factura, lecturaDto);
 
     Factura facturaGuardada = facturaRepository.save(factura);
     log.info("Lectura ingresada exitosamente - Factura ID: {} para usuario: {}", facturaGuardada.getId(), usuario.getNombreCompleto());
@@ -141,24 +142,74 @@ public class LecturaServiceImpl implements LecturaService {
       throw BusinessException.invoiceAlreadyPaid(facturaId);
     }
     
-    String metodoPago = pagoDto.getMetodoPago().toUpperCase();
-    switch (metodoPago) {
-      case BusinessConstants.PAYMENT_TYPE_CASH:
-        factura.setPago(true);
-        break;
-      case BusinessConstants.PAYMENT_TYPE_BANK:
-        factura.setPagoBanco(true);
-        break;
-      default:
-        throw BusinessException.invalidPaymentMethod(pagoDto.getMetodoPago());
-    }
-    
+    String metodoPago = aplicarMetodoPago(factura, pagoDto);
     factura.setFechaPago(LocalDate.now());
     Factura facturaPagada = facturaRepository.save(factura);
     recalcularFacturasSiguientes(facturaPagada);
 
     log.info("Pago registrado exitosamente para factura ID: {} - Método: {}", facturaId, metodoPago);
     return lecturaMapper.toDto(facturaPagada);
+  }
+
+  @Override
+  @Transactional
+  public LecturaDto cambiarMetodoPago(Long facturaId, PagoDto pagoDto) {
+    log.debug("Cambiando método de pago de la factura ID: {} a: {}", facturaId, pagoDto.getMetodoPago());
+
+    Factura factura = facturaRepository.findById(facturaId)
+        .orElseThrow(() -> BusinessException.invoiceNotFound(facturaId));
+
+    if (!factura.isPagada()) {
+      throw BusinessException.invoiceNotPaid(facturaId);
+    }
+    buscarFacturaSiguiente(factura).ifPresent(siguiente -> {
+      throw BusinessException.invoiceHasLaterReading(
+          factura.getMes(), factura.getAnio(), siguiente.getMes(), siguiente.getAnio());
+    });
+
+    String metodoAnterior = factura.getEstadoPago();
+    String metodoPago = aplicarMetodoPago(factura, pagoDto);
+    factura.setFechaActualizacion(LocalDate.now());
+    Factura facturaActualizada = facturaRepository.save(factura);
+
+    log.info("Método de pago cambiado para factura ID: {} - {} -> {}", facturaId, metodoAnterior, metodoPago);
+    return lecturaMapper.toDto(facturaActualizada);
+  }
+
+  @Override
+  public boolean puedeCambiarMetodoPago(Long facturaId) {
+    return facturaRepository.findById(facturaId)
+        .filter(Factura::isPagada)
+        .filter(factura -> buscarFacturaSiguiente(factura).isEmpty())
+        .isPresent();
+  }
+
+  /** Marca el método de pago en la factura; los setters garantizan que solo quede uno activo. */
+  private String aplicarMetodoPago(Factura factura, PagoDto pagoDto) {
+    String metodoPago = pagoDto.getMetodoPago().toUpperCase();
+    switch (metodoPago) {
+      case BusinessConstants.PAYMENT_TYPE_CASH -> factura.setPago(true);
+      case BusinessConstants.PAYMENT_TYPE_BANK -> factura.setPagoBanco(true);
+      default -> throw BusinessException.invalidPaymentMethod(pagoDto.getMetodoPago());
+    }
+    return metodoPago;
+  }
+
+  /**
+   * Conserva el pago de una lectura que ya llega pagada: la app permite registrarla y cobrarla sin
+   * conexión, y sube ambas cosas en la misma petición.
+   */
+  private void aplicarPagoInicial(Factura factura, LecturaDto lecturaDto) {
+    boolean efectivo = Boolean.TRUE.equals(lecturaDto.getPago());
+    boolean banco = Boolean.TRUE.equals(lecturaDto.getPagoBanco());
+    if (efectivo && banco) {
+      throw BusinessException.invalidPaymentMethod("EFECTIVO y BANCO");
+    }
+    if (efectivo || banco) {
+      factura.setPago(efectivo);
+      factura.setPagoBanco(banco);
+      factura.setFechaPago(LocalDate.now());
+    }
   }
 
   @Override

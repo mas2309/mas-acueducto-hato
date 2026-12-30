@@ -23,6 +23,8 @@ public class BusinessException extends BaseException {
     public static final String VALUES_NOT_CONFIGURED = "VALUES_NOT_CONFIGURED";
     public static final String CONSECUTIVE_NO_PAYMENTS = "CONSECUTIVE_NO_PAYMENTS";
     public static final String INVOICE_ALREADY_PAID = "INVOICE_ALREADY_PAID";
+    public static final String INVOICE_NOT_PAID = "INVOICE_NOT_PAID";
+    public static final String INVOICE_HAS_LATER_READING = "INVOICE_HAS_LATER_READING";
     public static final String INVALID_PAYMENT_METHOD = "INVALID_PAYMENT_METHOD";
     public static final String NON_SEQUENTIAL_INVOICE_PERIOD = "NON_SEQUENTIAL_INVOICE_PERIOD";
 
@@ -139,6 +141,24 @@ public class BusinessException extends BaseException {
             INVOICE_ALREADY_PAID,
             String.format("La factura con ID %d ya ha sido pagada", invoiceId),
             invoiceId
+        );
+    }
+
+    public static BusinessException invoiceNotPaid(Long invoiceId) {
+        return new BusinessException(
+            INVOICE_NOT_PAID,
+            String.format("La factura con ID %d no tiene un pago registrado", invoiceId),
+            invoiceId
+        );
+    }
+
+    public static BusinessException invoiceHasLaterReading(
+            String month, Integer year, String laterMonth, Integer laterYear) {
+        return new BusinessException(
+            INVOICE_HAS_LATER_READING,
+            String.format("No se puede modificar el pago de %s %d porque ya existe una lectura registrada en %s %d",
+                month, year, laterMonth, laterYear),
+            month, year, laterMonth, laterYear
         );
     }
 

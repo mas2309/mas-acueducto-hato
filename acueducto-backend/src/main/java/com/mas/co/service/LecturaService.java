@@ -148,4 +148,24 @@ public interface LecturaService {
      * @return Factura actualizada
      */
     LecturaDto registrarPago(Long facturaId, PagoDto pagoDto);
+
+    /**
+     * Corrige el método de pago de una factura ya pagada. Conserva los valores y la fecha de pago.
+     *
+     * @param facturaId ID de la factura pagada
+     * @param pagoDto   Método de pago correcto
+     * @return Factura actualizada
+     * @throws com.mas.co.exception.BusinessException si no está pagada o el usuario ya tiene una
+     *     lectura posterior
+     */
+    LecturaDto cambiarMetodoPago(Long facturaId, PagoDto pagoDto);
+
+    /**
+     * Indica si se puede corregir el método de pago: la factura está pagada y es la última lectura
+     * del usuario.
+     *
+     * @param facturaId ID de la factura
+     * @return {@code true} si {@link #cambiarMetodoPago} está permitido
+     */
+    boolean puedeCambiarMetodoPago(Long facturaId);
 }

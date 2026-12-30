@@ -98,6 +98,20 @@ class LecturaControllerTest {
   }
 
   @Test
+  @DisplayName("Cambiar método de pago - Success")
+  void cambiarMetodoPago_Success() throws Exception {
+    when(lecturaService.cambiarMetodoPago(eq(1L), any(PagoDto.class))).thenReturn(lecturaDto);
+
+    mockMvc.perform(patch("/api/v1/lecturas/1/metodo-pago")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(pagoDto)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.success").value(true));
+
+    verify(lecturaService).cambiarMetodoPago(eq(1L), any(PagoDto.class));
+  }
+
+  @Test
   @DisplayName("Obtener última lectura - Success")
   void obtenerUltimaLectura_Success() throws Exception {
     when(lecturaService.obtenerUltimaLectura(1L)).thenReturn(lecturaDto);

@@ -195,6 +195,31 @@
                         </a>
                         <hr>
                     </s:if>
+                    <s:if test="metodoPagoEditable">
+                        <s:if test="lectura.estadoPago == 'EFECTIVO'">
+                            <a href="<s:url namespace='/admin' action='factura-cambiar-metodo'>
+                                        <s:param name='id' value='lectura.id'/>
+                                        <s:param name='metodoPago' value='%{\"BANCO\"}'/>
+                                     </s:url>"
+                               class="btn btn-outline-primary btn-sm"
+                               data-confirm="change-bank"
+                               data-name="Factura #<s:property value='lectura.id'/>">
+                                <i class="bi bi-bank me-1"></i> Cambiar a Banco
+                            </a>
+                        </s:if>
+                        <s:else>
+                            <a href="<s:url namespace='/admin' action='factura-cambiar-metodo'>
+                                        <s:param name='id' value='lectura.id'/>
+                                        <s:param name='metodoPago' value='%{\"EFECTIVO\"}'/>
+                                     </s:url>"
+                               class="btn btn-outline-success btn-sm"
+                               data-confirm="change-cash"
+                               data-name="Factura #<s:property value='lectura.id'/>">
+                                <i class="bi bi-cash me-1"></i> Cambiar a Efectivo
+                            </a>
+                        </s:else>
+                        <hr>
+                    </s:if>
                     <a href="<s:url namespace='/admin' action='factura-eliminar'>
                                 <s:param name='id' value='lectura.id'/>
                              </s:url>"

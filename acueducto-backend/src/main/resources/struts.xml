@@ -211,6 +211,12 @@
             </result>
         </action>
 
+        <action name="factura-cambiar-metodo" class="lecturaAction" method="cambiarMetodoPago">
+            <result type="redirectAction">
+                <param name="actionName">facturas</param>
+            </result>
+        </action>
+
         <action name="factura-eliminar" class="lecturaAction" method="eliminar">
             <result type="redirectAction">
                 <param name="actionName">facturas</param>
