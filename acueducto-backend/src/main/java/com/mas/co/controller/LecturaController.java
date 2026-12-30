@@ -66,6 +66,20 @@ public class LecturaController {
     return ResponseEntity.ok(ApiResponse.success(facturaPagada, "Pago registrado exitosamente"));
   }
 
+  @PatchMapping("/{facturaId}/metodo-pago")
+  @Operation(
+      summary = "Cambiar método de pago",
+      description = "Corrige el método de pago de una factura pagada. No se permite si el usuario ya "
+          + "tiene una lectura posterior")
+  public ResponseEntity<ApiResponse<LecturaDto>> cambiarMetodoPago(
+      @Parameter(description = "ID de la factura") @PathVariable Long facturaId,
+      @Valid @RequestBody PagoDto pagoDto) {
+
+    LecturaDto facturaActualizada = lecturaService.cambiarMetodoPago(facturaId, pagoDto);
+    return ResponseEntity.ok(
+        ApiResponse.success(facturaActualizada, "Método de pago actualizado exitosamente"));
+  }
+
   @GetMapping("/ultima/{usuarioId}")
   @Operation(
       summary = "Obtener última lectura",

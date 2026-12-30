@@ -60,6 +60,7 @@ public class LecturaAction extends BaseAction {
 
     // Pago
     private String metodoPago;
+    private boolean metodoPagoEditable;
 
     // Excel export
     private InputStream excelStream;
@@ -209,6 +210,17 @@ public class LecturaAction extends BaseAction {
         return SUCCESS;
     }
 
+    public String cambiarMetodoPago() {
+        try {
+            PagoDto pagoDto = PagoDto.builder().metodoPago(metodoPago).build();
+            lecturaService.cambiarMetodoPago(id, pagoDto);
+            flashExito("Método de pago actualizado exitosamente.");
+        } catch (Exception e) {
+            flashError(e.getMessage());
+        }
+        return SUCCESS;
+    }
+
     public String eliminar() {
         try {
             lecturaService.eliminarFactura(id);
@@ -222,6 +234,7 @@ public class LecturaAction extends BaseAction {
     public String detalle() {
         try {
             lectura = lecturaService.obtenerFactura(id);
+            metodoPagoEditable = lecturaService.puedeCambiarMetodoPago(id);
         } catch (Exception e) {
             flashError(e.getMessage());
             return ERROR;
@@ -338,6 +351,10 @@ public class LecturaAction extends BaseAction {
     @StrutsParameter
     public void setAnioFiltro(int anioFiltro) {
         this.anioFiltro = anioFiltro;
+    }
+
+    public boolean isMetodoPagoEditable() {
+        return metodoPagoEditable;
     }
 
     public String getMetodoPago() {

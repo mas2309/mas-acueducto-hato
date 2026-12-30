@@ -92,6 +92,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     confirmIcon.innerHTML = '<i class="bi bi-bank"></i>';
                     confirmBtn.className = 'btn btn-primary';
                     confirmBtn.textContent = 'Sí, pagar';
+                } else if (type === 'change-cash' || type === 'change-bank') {
+                    var aBanco = type === 'change-bank';
+                    confirmTitle.textContent = 'Cambiar Método de Pago';
+                    confirmMsg.innerHTML = '¿Cambiar el pago de <strong>' + name + '</strong> a <strong>' + (aBanco ? 'banco' : 'efectivo') + '</strong>?';
+                    confirmIcon.className = 'confirm-icon confirm-icon-warning';
+                    confirmIcon.innerHTML = '<i class="bi bi-arrow-left-right"></i>';
+                    confirmBtn.className = 'btn btn-warning';
+                    confirmBtn.textContent = 'Sí, cambiar';
                 } else if (type === 'prepay') {
                     confirmTitle.textContent = 'Pago Anticipado';
                     confirmMsg.innerHTML = '¿Confirma que <strong>' + name + '</strong> pagó por anticipado?<br><small class="text-muted">La cuota no se cobrará más en su factura. El ingreso se registra aparte en Finanzas.</small>';

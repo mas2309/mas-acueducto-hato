@@ -1,9 +1,11 @@
 package com.mas.co.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
@@ -29,6 +31,7 @@ import com.mas.co.usecase.ObtenerDeudaAnteriorUseCase;
 import com.mas.co.usecase.ObtenerLecturaAnteriorUseCase;
 import com.mas.co.usecase.ValidarPeriodoConsecutivoUseCase;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -332,6 +335,86 @@ class LecturaServiceImplTest {
     facturaPeriodo.setPago(false);
     facturaPeriodo.setPagoBanco(false);
     return facturaPeriodo;
+  }
+
+  @Test
+  @DisplayName("Cambiar método - De efectivo a banco conserva la fecha de pago y el total")
+  void cambiarMetodoPago_EfectivoABanco() {
+    LocalDate fechaPago = LocalDate.of(2024, 2, 5);
+    factura.setPago(true);
+    factura.setFechaPago(fechaPago);
+    factura.setValorTotal(50000.0);
+    when(facturaRepository.findById(1L)).thenReturn(Optional.of(factura));
+    when(facturaRepository.findFacturaSiguienteAlPeriodo(1L, 202401)).thenReturn(Optional.empty());
+    when(facturaRepository.save(any())).thenReturn(factura);
+
+    lecturaService.cambiarMetodoPago(1L, new PagoDto("BANCO"));
+
+    assertFalse(factura.getPago());
+    assertTrue(factura.getPagoBanco());
+    assertEquals(fechaPago, factura.getFechaPago());
+    assertEquals(50000.0, factura.getValorTotal());
+  }
+
+  @Test
+  @DisplayName("Cambiar método - De banco a efectivo")
+  void cambiarMetodoPago_BancoAEfectivo() {
+    factura.setPagoBanco(true);
+    when(facturaRepository.findById(1L)).thenReturn(Optional.of(factura));
+    when(facturaRepository.findFacturaSiguienteAlPeriodo(1L, 202401)).thenReturn(Optional.empty());
+    when(facturaRepository.save(any())).thenReturn(factura);
+
+    lecturaService.cambiarMetodoPago(1L, new PagoDto("EFECTIVO"));
+
+    assertTrue(factura.getPago());
+    assertFalse(factura.getPagoBanco());
+  }
+
+  @Test
+  @DisplayName("Cambiar método - Octubre no se modifica si ya se registró noviembre")
+  void cambiarMetodoPago_ConLecturaPosterior_ThrowsException() {
+    factura.setMes("Octubre");
+    factura.setPago(true);
+    when(facturaRepository.findById(1L)).thenReturn(Optional.of(factura));
+    when(facturaRepository.findFacturaSiguienteAlPeriodo(1L, 202410))
+        .thenReturn(Optional.of(facturaConSaldo("Noviembre", 20000.0, 0.0, 0.0)));
+
+    BusinessException error = assertThrows(BusinessException.class,
+        () -> lecturaService.cambiarMetodoPago(1L, new PagoDto("BANCO")));
+
+    assertEquals(BusinessException.INVOICE_HAS_LATER_READING, error.getErrorCode());
+    assertTrue(factura.getPago());
+    assertFalse(lecturaService.puedeCambiarMetodoPago(1L));
+    verify(facturaRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Cambiar método - Factura sin pagar")
+  void cambiarMetodoPago_SinPagar_ThrowsException() {
+    when(facturaRepository.findById(1L)).thenReturn(Optional.of(factura));
+
+    BusinessException error = assertThrows(BusinessException.class,
+        () -> lecturaService.cambiarMetodoPago(1L, new PagoDto("BANCO")));
+
+    assertEquals(BusinessException.INVOICE_NOT_PAID, error.getErrorCode());
+    verify(facturaRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Ingresar lectura - Conserva el pago hecho sin conexión")
+  void ingresarLectura_YaPagada_ConservaPago() {
+    lecturaDto.setPago(false);
+    lecturaDto.setPagoBanco(true);
+    when(usuarioRepository.findByIdAndActivoTrue(1L)).thenReturn(Optional.of(usuario));
+    when(obtenerLecturaAnteriorUseCase.execute(1L)).thenReturn(50);
+    when(lecturaMapper.toEntity(any())).thenReturn(factura);
+    when(facturaRepository.save(any())).thenReturn(factura);
+
+    lecturaService.ingresarLectura(lecturaDto);
+
+    assertTrue(factura.getPagoBanco());
+    assertFalse(factura.getPago());
+    assertEquals(LocalDate.now(), factura.getFechaPago());
   }
 
   @Test
