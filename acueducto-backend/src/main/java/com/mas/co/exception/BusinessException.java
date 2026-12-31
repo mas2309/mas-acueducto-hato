@@ -28,6 +28,15 @@ public class BusinessException extends BaseException {
     public static final String INVALID_PAYMENT_METHOD = "INVALID_PAYMENT_METHOD";
     public static final String NON_SEQUENTIAL_INVOICE_PERIOD = "NON_SEQUENTIAL_INVOICE_PERIOD";
 
+    public static final String USER_NOT_ACTIVE = "USER_NOT_ACTIVE";
+    public static final String MEETING_NOT_FOUND = "MEETING_NOT_FOUND";
+    public static final String INVALID_MEETING_STATE = "INVALID_MEETING_STATE";
+    public static final String MEETING_PENDING_EXCUSES = "MEETING_PENDING_EXCUSES";
+    public static final String MEETING_WITHOUT_QUORUM = "MEETING_WITHOUT_QUORUM";
+    public static final String MEETING_RECORD_EXISTS = "MEETING_RECORD_EXISTS";
+    public static final String EXCUSE_NOT_FOUND = "EXCUSE_NOT_FOUND";
+    public static final String RECEIPT_QR_NOT_FOUND = "RECEIPT_QR_NOT_FOUND";
+
     public BusinessException(String errorCode, String message) {
         super(errorCode, message);
     }
@@ -142,6 +151,51 @@ public class BusinessException extends BaseException {
             String.format("La factura con ID %d ya ha sido pagada", invoiceId),
             invoiceId
         );
+    }
+
+    public static BusinessException userNotActive(String name) {
+        return new BusinessException(USER_NOT_ACTIVE, String.format("El usuario %s está inactivo", name), name);
+    }
+
+    public static BusinessException meetingNotFound(Long meetingId) {
+        return new BusinessException(
+            MEETING_NOT_FOUND, String.format("La reunión con ID %d no fue encontrada", meetingId), meetingId);
+    }
+
+    public static BusinessException invalidMeetingState(String message) {
+        return new BusinessException(INVALID_MEETING_STATE, message);
+    }
+
+    public static BusinessException meetingWithPendingExcuses(long pending) {
+        return new BusinessException(
+            MEETING_PENDING_EXCUSES,
+            String.format("Apruebe o rechace las excusas pendientes (%d) antes de liquidar", pending),
+            pending
+        );
+    }
+
+    public static BusinessException meetingWithoutQuorum() {
+        return new BusinessException(
+            MEETING_WITHOUT_QUORUM,
+            "La reunión no tuvo quórum. Confirme que desea liquidarla y multar a los inasistentes, o cancélela");
+    }
+
+    public static BusinessException meetingRecordExists(String name, boolean attended) {
+        return new BusinessException(
+            MEETING_RECORD_EXISTS,
+            String.format(attended ? "%s ya asistió a esta reunión" : "%s ya tiene una excusa en esta reunión", name),
+            name
+        );
+    }
+
+    public static BusinessException excuseNotFound(Long excuseId) {
+        return new BusinessException(
+            EXCUSE_NOT_FOUND, String.format("La excusa con ID %d no fue encontrada", excuseId), excuseId);
+    }
+
+    public static BusinessException receiptQrNotFound() {
+        return new BusinessException(
+            RECEIPT_QR_NOT_FOUND, "El código no es el QR de un recibo de este acueducto. Registre la asistencia a mano");
     }
 
     public static BusinessException invoiceNotPaid(Long invoiceId) {

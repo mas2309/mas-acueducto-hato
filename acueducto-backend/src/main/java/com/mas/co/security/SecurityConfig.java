@@ -76,6 +76,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/ingresos/**").hasAnyRole("ESCRITURA", "LECTURA")
                 .requestMatchers("/api/v1/gastos/**").hasAnyRole("ESCRITURA", "LECTURA")
                 .requestMatchers("/api/v1/reports/**").hasAnyRole("ESCRITURA", "LECTURA")
+                // Reuniones: LECTURA (integrantes de la junta) tambien toma lista y registra excusas.
+                .requestMatchers(HttpMethod.GET, "/api/v1/reuniones/**").hasAnyRole("ESCRITURA", "LECTURA")
+                .requestMatchers(HttpMethod.POST, "/api/v1/reuniones/*/asistencias/*", "/api/v1/reuniones/*/excusas")
+                    .hasAnyRole("ESCRITURA", "LECTURA")
+                .requestMatchers("/api/v1/reuniones/**").hasRole("ESCRITURA")
                 .requestMatchers(HttpMethod.GET, "/api/v1/receipt-note/**").hasAnyRole("ESCRITURA", "LECTURA")
                 .anyRequest().authenticated()
             )
@@ -115,7 +120,11 @@ public class SecurityConfig {
                     "/admin/tarifas*", "/admin/nota-recibo*",
                     "/admin/documento-formulario*", "/admin/documento-guardar*", "/admin/documento-eliminar*",
                     "/admin/lectura-ingresar*", "/admin/factura-pagar*", "/admin/factura-cambiar-metodo*",
-                    "/admin/factura-eliminar*"
+                    "/admin/factura-eliminar*",
+                    // Reuniones: tomar lista y registrar excusas (reunion-registrar-*) queda para ambos roles.
+                    "/admin/reunion-formulario*", "/admin/reunion-guardar*", "/admin/reunion-abrir*",
+                    "/admin/reunion-cerrar*", "/admin/reunion-cancelar*", "/admin/reunion-liquidar*",
+                    "/admin/reunion-revisar-excusa*"
                 ).hasRole("ESCRITURA")
                 // Resto del panel (listados, formularios de vista, detalle, exportaciones): lectura para ambos roles.
                 .requestMatchers("/admin/**").hasAnyRole("ESCRITURA", "LECTURA")

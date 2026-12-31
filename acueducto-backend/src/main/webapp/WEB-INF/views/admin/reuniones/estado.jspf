@@ -1,0 +1,6 @@
+<%-- Estado de la reunión que está en la cima de la pila de Struts --%>
+<s:if test="estado == 'PROGRAMADA'"><span class="badge-status badge-pending"><i class="bi bi-calendar-event me-1"></i>Programada</span></s:if>
+<s:elseif test="estado == 'ABIERTA'"><span class="badge-status badge-active"><i class="bi bi-qr-code-scan me-1"></i>Tomando lista</span></s:elseif>
+<s:elseif test="estado == 'CERRADA'"><span class="badge-status badge-pending"><i class="bi bi-lock me-1"></i>Cerrada</span></s:elseif>
+<s:elseif test="estado == 'LIQUIDADA'"><span class="badge-status badge-active"><i class="bi bi-check2-all me-1"></i>Liquidada</span></s:elseif>
+<s:else><span class="badge-status badge-inactive"><i class="bi bi-slash-circle me-1"></i>Cancelada</span></s:else>
